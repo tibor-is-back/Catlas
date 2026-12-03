@@ -1,4 +1,16 @@
 import Foundation
+import Observation
+
+@Observable
+final class PreviewCatBreedsViewModel: CatBreedsViewModel {
+    private(set) var state: CatBreedsViewState
+
+    init(state: CatBreedsViewState = CatBreedsViewState()) {
+        self.state = state
+    }
+
+    func handle(event: CatBreedsViewEvent) {}
+}
 
 enum CatBreedsPreviewData {
     static let abyssinian = CatBreedViewData(id: "abys",
@@ -24,4 +36,7 @@ enum CatBreedsPreviewData {
                                           description: nil,
                                           temperaments: [],
                                           imageURL: nil)
+
+    static let breeds = [abyssinian,
+                         minimal]
 }

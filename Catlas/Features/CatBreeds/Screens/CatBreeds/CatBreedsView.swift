@@ -1,0 +1,138 @@
+import SwiftUI
+
+struct CatBreedsView: View {
+    @State private var viewModel: any CatBreedsViewModel
+
+    init(viewModel: any CatBreedsViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        NavigationStack {
+            content
+                .frame(maxWidth: .infinity,
+                       maxHeight: .infinity)
+                .background(DesignSystem.Colors.background)
+                .navigationTitle("catBreeds.catBreeds.title")
+        }
+        .task {
+            viewModel.handle(event: .viewAppeared)
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch viewModel.state.content {
+        case .loading:
+            PawProgressView(size: DesignSystem.Size.xLargeIcon)
+                .accessibilityIdentifier("catBreeds.loading")
+
+        case .loaded(let breeds, let pagination):
+            List {
+                ForEach(breeds) { breed in
+                    CatBreedCell(viewData: breed)
+                        .listRowBackground(DesignSystem.Colors.background)
+                        .listRowSeparatorTint(DesignSystem.Colors.separator)
+                }
+
+                paginationFooter(pagination)
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(DesignSystem.Colors.background)
+                    .listRowSeparator(.hidden)
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .accessibilityIdentifier("catBreeds.list")
+
+        case .empty:
+            emptyView()
+
+        case .error:
+            errorView()
+        }
+    }
+
+    private func emptyView() -> some View {
+        ContentUnavailableView("catBreeds.catBreeds.emptyTitle",
+                               systemImage: "pawprint",
+                               description: Text("catBreeds.catBreeds.emptyDescription"))
+            .accessibilityIdentifier("catBreeds.empty")
+    }
+
+    private func errorView() -> some View {
+        ContentUnavailableView {
+            Label("catBreeds.catBreeds.errorTitle",
+                  systemImage: "exclamationmark.triangle")
+        } description: {
+            Text("catBreeds.catBreeds.errorDescription")
+        } actions: {
+            Button("catBreeds.catBreeds.retryButton") {
+                viewModel.handle(event: .retryTapped)
+            }
+            .accessibilityIdentifier("catBreeds.retryButton")
+        }
+        .accessibilityIdentifier("catBreeds.error")
+    }
+
+    @ViewBuilder
+    private func paginationFooter(_ pagination: CatBreedsViewState.Pagination) -> some View {
+        switch pagination {
+        case .idle:
+            PawProgressView()
+                .onAppear {
+                    viewModel.handle(event: .nextPageRequested)
+                }
+
+        case .loading:
+            PawProgressView()
+                .accessibilityIdentifier("catBreeds.paginationLoading")
+
+        case .error:
+            VStack(spacing: DesignSystem.Spacing.small) {
+                Text("catBreeds.catBreeds.paginationError")
+                    .font(DesignSystem.Fonts.subheadline)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
+
+                Button("catBreeds.catBreeds.retryButton") {
+                    viewModel.handle(event: .nextPageRequested)
+                }
+                .accessibilityIdentifier("catBreeds.paginationRetryButton")
+            }
+
+        case .finished:
+            EmptyView()
+        }
+    }
+}
+
+#Preview("Loaded light") {
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds))))
+        .preferredColorScheme(.light)
+}
+
+#Preview("Loaded dark") {
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds))))
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Loading") {
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loading)))
+}
+
+#Preview("Empty") {
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .empty)))
+}
+
+#Preview("Error") {
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .error)))
+}
+
+#Preview("Pagination loading") {
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds,
+                                                                                                   pagination: .loading))))
+}
+
+#Preview("Pagination error") {
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds,
+                                                                                                   pagination: .error))))
+}

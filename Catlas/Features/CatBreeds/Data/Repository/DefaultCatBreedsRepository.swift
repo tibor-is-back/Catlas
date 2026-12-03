@@ -10,6 +10,7 @@ nonisolated final class DefaultCatBreedsRepository: CatBreedsRepository {
         self.apiClient = apiClient
     }
 
+    @concurrent
     func fetchBreeds(page: Int,
                      limit: Int) async throws -> Page<CatBreed> {
         let request = CatBreedsEndpoint.breeds(baseURL: baseURL,

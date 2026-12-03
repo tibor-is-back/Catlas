@@ -1,11 +1,6 @@
 import SwiftUI
 
 struct CatBreedCell: View {
-    private enum Symbol {
-        static let lifeSpan = "clock"
-        static let weight = "scalemass"
-    }
-
     let viewData: CatBreedViewData
 
     var body: some View {
@@ -47,12 +42,12 @@ struct CatBreedCell: View {
                     HStack(spacing: DesignSystem.Spacing.large) {
                         if let lifeSpan = viewData.lifeSpan {
                             Label(lifeSpan,
-                                  systemImage: Symbol.lifeSpan)
+                                  systemImage: "clock")
                         }
 
                         if let weight = viewData.weight {
                             Label(weight,
-                                  systemImage: Symbol.weight)
+                                  systemImage: "scalemass")
                         }
                     }
                     .font(DesignSystem.Fonts.subheadline)

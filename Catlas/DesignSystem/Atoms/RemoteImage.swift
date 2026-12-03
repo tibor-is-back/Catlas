@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct RemoteImage: View {
-    private static let placeholderSymbol = "pawprint.fill"
-
     let url: URL?
 
     var body: some View {
@@ -14,7 +12,7 @@ struct RemoteImage: View {
             } else {
                 DesignSystem.Colors.imagePlaceholder
                     .overlay {
-                        Image(systemName: Self.placeholderSymbol)
+                        Image(systemName: "pawprint.fill")
                             .resizable()
                             .scaledToFit()
                             .frame(width: DesignSystem.Size.largeIcon,
