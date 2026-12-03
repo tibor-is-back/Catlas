@@ -1,10 +1,8 @@
 import Foundation
-import Observation
 import Testing
 @testable import Catlas
 
 @MainActor
-@Suite(.timeLimit(.minutes(1)))
 struct DefaultCatBreedsViewModelTests {
     @Test func viewAppearedShowsFormattedFirstPage() async {
         // Given
@@ -12,10 +10,9 @@ struct DefaultCatBreedsViewModelTests {
         let viewModel = DefaultCatBreedsViewModel(interactor: interactor)
 
         // When
-        viewModel.handle(event: .viewAppeared)
+        await viewModel.handle(event: .viewAppeared)
 
         // Then
-        await waitUntilNotLoading(viewModel)
         #expect(viewModel.state.content == .loaded([CatBreedViewData(id: "abys",
                                                                      name: "Abyssinian",
                                                                      breedGroup: "Short-haired",
@@ -35,10 +32,9 @@ struct DefaultCatBreedsViewModelTests {
         let viewModel = DefaultCatBreedsViewModel(interactor: interactor)
 
         // When
-        viewModel.handle(event: .viewAppeared)
+        await viewModel.handle(event: .viewAppeared)
 
         // Then
-        await waitUntilNotLoading(viewModel)
         #expect(viewModel.state.content == .empty)
     }
 
@@ -48,10 +44,9 @@ struct DefaultCatBreedsViewModelTests {
         let viewModel = DefaultCatBreedsViewModel(interactor: interactor)
 
         // When
-        viewModel.handle(event: .viewAppeared)
+        await viewModel.handle(event: .viewAppeared)
 
         // Then
-        await waitUntilNotLoading(viewModel)
         #expect(viewModel.state.content == .error)
     }
 
@@ -60,30 +55,27 @@ struct DefaultCatBreedsViewModelTests {
         let interactor = MockCatBreedsInteractor(results: [.failure(.noConnection),
                                                            .success([makeBreed(id: "abys")])])
         let viewModel = DefaultCatBreedsViewModel(interactor: interactor)
-        viewModel.handle(event: .viewAppeared)
-        await waitUntilNotLoading(viewModel)
+        await viewModel.handle(event: .viewAppeared)
 
         // When
-        viewModel.handle(event: .retryTapped)
+        await viewModel.handle(event: .retryTapped)
 
         // Then
-        await waitUntilNotLoading(viewModel)
         #expect(loadedIDs(viewModel) == ["abys"])
     }
 
-    @Test func viewAppearedTwiceLoadsOnce() async {
+    @Test func viewAppearedAgainAfterLoadDoesNotReload() async {
         // Given
         let interactor = MockCatBreedsInteractor(results: [.success([makeBreed(id: "abys")])])
         let viewModel = DefaultCatBreedsViewModel(interactor: interactor)
+        await viewModel.handle(event: .viewAppeared)
 
         // When
-        viewModel.handle(event: .viewAppeared)
-        viewModel.handle(event: .viewAppeared)
+        await viewModel.handle(event: .viewAppeared)
 
         // Then
-        await waitUntilNotLoading(viewModel)
-        #expect(interactor.loadCount == 1)
         #expect(loadedIDs(viewModel) == ["abys"])
+        #expect(interactor.loadCount == 1)
     }
 
     @Test func nextPageAppendsBreedsAndFinishesOnLastPage() async {
@@ -91,15 +83,13 @@ struct DefaultCatBreedsViewModelTests {
         let interactor = MockCatBreedsInteractor(results: [.success([makeBreed(id: "abys")]),
                                                            .success([makeBreed(id: "aege")])])
         let viewModel = DefaultCatBreedsViewModel(interactor: interactor)
-        viewModel.handle(event: .viewAppeared)
-        await waitUntilNotLoading(viewModel)
+        await viewModel.handle(event: .viewAppeared)
         interactor.hasNextPage = false
 
         // When
-        viewModel.handle(event: .nextPageRequested)
+        await viewModel.handle(event: .nextPageRequested)
 
         // Then
-        await waitUntil(viewModel) { pagination(of: $0) != .loading }
         #expect(loadedIDs(viewModel) == ["abys", "aege"])
         #expect(pagination(viewModel) == .finished)
     }
@@ -109,29 +99,17 @@ struct DefaultCatBreedsViewModelTests {
         let interactor = MockCatBreedsInteractor(results: [.success([makeBreed(id: "abys")]),
                                                            .failure(.noConnection)])
         let viewModel = DefaultCatBreedsViewModel(interactor: interactor)
-        viewModel.handle(event: .viewAppeared)
-        await waitUntilNotLoading(viewModel)
+        await viewModel.handle(event: .viewAppeared)
 
         // When
-        viewModel.handle(event: .nextPageRequested)
+        await viewModel.handle(event: .nextPageRequested)
 
         // Then
-        await waitUntil(viewModel) { pagination(of: $0) == .error }
         #expect(loadedIDs(viewModel) == ["abys"])
+        #expect(pagination(viewModel) == .error)
     }
 
     // MARK: - Helpers
-
-    private func waitUntil(_ viewModel: DefaultCatBreedsViewModel,
-                           _ condition: @escaping (CatBreedsViewState) -> Bool) async {
-        for await state in Observations({ viewModel.state }) where condition(state) {
-            return
-        }
-    }
-
-    private func waitUntilNotLoading(_ viewModel: DefaultCatBreedsViewModel) async {
-        await waitUntil(viewModel) { $0.content != .loading }
-    }
 
     private func loadedViewData(_ viewModel: DefaultCatBreedsViewModel) -> [CatBreedViewData] {
         guard case .loaded(let breeds, _) = viewModel.state.content else {
@@ -146,11 +124,7 @@ struct DefaultCatBreedsViewModelTests {
     }
 
     private func pagination(_ viewModel: DefaultCatBreedsViewModel) -> CatBreedsViewState.Pagination? {
-        pagination(of: viewModel.state)
-    }
-
-    private func pagination(of state: CatBreedsViewState) -> CatBreedsViewState.Pagination? {
-        guard case .loaded(_, let pagination) = state.content else {
+        guard case .loaded(_, let pagination) = viewModel.state.content else {
             return nil
         }
 

@@ -16,7 +16,7 @@ struct CatBreedsView: View {
                 .navigationTitle("catBreeds.catBreeds.title")
         }
         .task {
-            viewModel.handle(event: .viewAppeared)
+            await viewModel.handle(event: .viewAppeared)
         }
     }
 
@@ -72,7 +72,9 @@ struct CatBreedsView: View {
             Text("catBreeds.catBreeds.errorDescription")
         } actions: {
             Button("catBreeds.catBreeds.retryButton") {
-                viewModel.handle(event: .retryTapped)
+                Task {
+                    await viewModel.handle(event: .retryTapped)
+                }
             }
             .accessibilityIdentifier("catBreeds.retryButton")
         }
@@ -84,8 +86,8 @@ struct CatBreedsView: View {
         switch pagination {
         case .idle:
             PawProgressView()
-                .onAppear {
-                    viewModel.handle(event: .nextPageRequested)
+                .task {
+                    await viewModel.handle(event: .nextPageRequested)
                 }
 
         case .loading:
@@ -99,7 +101,9 @@ struct CatBreedsView: View {
                     .foregroundStyle(DesignSystem.Colors.secondaryText)
 
                 Button("catBreeds.catBreeds.retryButton") {
-                    viewModel.handle(event: .nextPageRequested)
+                    Task {
+                        await viewModel.handle(event: .nextPageRequested)
+                    }
                 }
                 .accessibilityIdentifier("catBreeds.paginationRetryButton")
             }

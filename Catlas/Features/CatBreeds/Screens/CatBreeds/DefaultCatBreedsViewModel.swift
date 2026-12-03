@@ -9,93 +9,62 @@ final class DefaultCatBreedsViewModel: CatBreedsViewModel {
     private(set) var state = CatBreedsViewState()
 
     @ObservationIgnored private let interactor: any CatBreedsInteractor
-    @ObservationIgnored private var loadTask: Task<Void, Never>?
 
     init(interactor: any CatBreedsInteractor) {
         self.interactor = interactor
     }
 
-    isolated deinit {
-        loadTask?.cancel()
-    }
-
-    func handle(event: CatBreedsViewEvent) {
+    func handle(event: CatBreedsViewEvent) async {
         switch event {
         case .viewAppeared:
-            guard loadTask == nil else {
+            guard state.content == .loading else {
                 return
             }
 
-            loadFirstPage()
+            await loadNextPage()
 
-        case .retryTapped:
-            loadFirstPage()
-
-        case .nextPageRequested:
-            loadNextPage()
+        case .retryTapped, .nextPageRequested:
+            await loadNextPage()
         }
     }
 
     // MARK: - Loading
 
-    private func loadFirstPage() {
-        loadTask?.cancel()
-        state.content = .loading
+    private func loadNextPage() async {
+        let breeds: [CatBreedViewData]
 
-        loadTask = Task { [weak self, interactor] in
-            do {
-                let breeds = try await interactor.loadNextPage()
-
-                guard let self, !Task.isCancelled else {
-                    return
-                }
-
-                state.content = breeds.isEmpty
-                    ? .empty
-                    : .loaded(breeds.map(Self.viewData),
-                              pagination: nextPagination)
-            } catch is CancellationError {
+        if case .loaded(let loadedBreeds, let pagination) = state.content {
+            guard pagination == .idle || pagination == .error else {
                 return
-            } catch {
-                guard let self, !Task.isCancelled else {
-                    return
-                }
-
-                state.content = .error
             }
-        }
-    }
 
-    private func loadNextPage() {
-        guard case .loaded(let breeds, let pagination) = state.content,
-              pagination == .idle || pagination == .error else {
-            return
+            breeds = loadedBreeds
+            state.content = .loaded(breeds,
+                                    pagination: .loading)
+        } else {
+            breeds = []
+            state.content = .loading
         }
 
-        loadTask?.cancel()
-        state.content = .loaded(breeds,
-                                pagination: .loading)
+        do {
+            let newBreeds = try await interactor.loadNextPage()
+            let allBreeds = breeds + newBreeds.map(Self.viewData)
 
-        loadTask = Task { [weak self, interactor] in
-            do {
-                let newBreeds = try await interactor.loadNextPage()
-
-                guard let self, !Task.isCancelled else {
-                    return
-                }
-
-                state.content = .loaded(breeds + newBreeds.map(Self.viewData),
-                                        pagination: nextPagination)
-            } catch is CancellationError {
-                return
-            } catch {
-                guard let self, !Task.isCancelled else {
-                    return
-                }
-
-                state.content = .loaded(breeds,
-                                        pagination: .error)
-            }
+            state.content = allBreeds.isEmpty
+                ? .empty
+                : .loaded(allBreeds,
+                          pagination: nextPagination)
+        } catch is CancellationError {
+            // The view cancelled the load: go back to a state the next appearance retries from.
+            state.content = breeds.isEmpty
+                ? .loading
+                : .loaded(breeds,
+                          pagination: .idle)
+        } catch {
+            state.content = breeds.isEmpty
+                ? .error
+                : .loaded(breeds,
+                          pagination: .error)
         }
     }
 

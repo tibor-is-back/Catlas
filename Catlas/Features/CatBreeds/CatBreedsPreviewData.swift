@@ -9,7 +9,7 @@ final class PreviewCatBreedsViewModel: CatBreedsViewModel {
         self.state = state
     }
 
-    func handle(event: CatBreedsViewEvent) {}
+    func handle(event: CatBreedsViewEvent) async {}
 }
 
 enum CatBreedsPreviewData {
