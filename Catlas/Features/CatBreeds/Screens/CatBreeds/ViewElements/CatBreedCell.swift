@@ -2,6 +2,7 @@ import SwiftUI
 
 struct CatBreedCell: View {
     let viewData: CatBreedViewData
+    let imageLoader: any ImageLoader
 
     var body: some View {
         VStack(alignment: .leading,
@@ -14,7 +15,8 @@ struct CatBreedCell: View {
                     .fixedSize(horizontal: false,
                                vertical: true)
                     .overlay {
-                        RemoteImage(url: viewData.imageURL)
+                        RemoteImage(url: viewData.imageURL,
+                                    loader: imageLoader)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: DesignSystem.CornerRadius.large))
                     .containerRelativeFrame(.horizontal) { width, _ in
@@ -91,21 +93,24 @@ struct CatBreedCell: View {
 }
 
 #Preview("Light") {
-    CatBreedCell(viewData: CatBreedsPreviewData.abyssinian)
+    CatBreedCell(viewData: CatBreedsPreviewData.abyssinian,
+                 imageLoader: CatBreedsPreviewData.imageLoader)
         .padding()
         .background(DesignSystem.Colors.background)
         .preferredColorScheme(.light)
 }
 
 #Preview("Dark") {
-    CatBreedCell(viewData: CatBreedsPreviewData.abyssinian)
+    CatBreedCell(viewData: CatBreedsPreviewData.abyssinian,
+                 imageLoader: CatBreedsPreviewData.imageLoader)
         .padding()
         .background(DesignSystem.Colors.background)
         .preferredColorScheme(.dark)
 }
 
 #Preview("Missing data") {
-    CatBreedCell(viewData: CatBreedsPreviewData.minimal)
+    CatBreedCell(viewData: CatBreedsPreviewData.minimal,
+                 imageLoader: CatBreedsPreviewData.imageLoader)
         .padding()
         .background(DesignSystem.Colors.background)
 }

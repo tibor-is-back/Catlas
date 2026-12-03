@@ -81,6 +81,8 @@ enum DesignSystem {
         static let xLargeIcon: CGFloat = 48
         static let breedImageWidthRatio: CGFloat = 0.3
         static let breedImageAspectRatio: CGFloat = 4 / 5
+        // Large enough for the breed image at 3x on the widest phones.
+        static let remoteImageMaxPixelSize: CGFloat = 600
     }
 
     enum Fonts {
