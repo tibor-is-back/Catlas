@@ -75,6 +75,8 @@ enum DesignSystem {
         static let smallIcon: CGFloat = 12
         static let mediumIcon: CGFloat = 16
         static let largeIcon: CGFloat = 24
+        static let breedImageWidthRatio: CGFloat = 0.3
+        static let breedImageAspectRatio: CGFloat = 4 / 5
     }
 
     enum Fonts {
