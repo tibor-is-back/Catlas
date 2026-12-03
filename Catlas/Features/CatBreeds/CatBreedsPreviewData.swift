@@ -13,6 +13,8 @@ final class PreviewCatBreedsViewModel: CatBreedsViewModel {
 }
 
 enum CatBreedsPreviewData {
+    static let imageLoader = DefaultImageLoader(maxPixelSize: DesignSystem.Size.remoteImageMaxPixelSize)
+
     static let abyssinian = CatBreedViewData(id: "abys",
                                              name: "Abyssinian",
                                              breedGroup: "Short-haired",

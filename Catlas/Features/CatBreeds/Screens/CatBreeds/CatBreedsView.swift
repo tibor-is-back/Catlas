@@ -2,9 +2,12 @@ import SwiftUI
 
 struct CatBreedsView: View {
     @State private var viewModel: any CatBreedsViewModel
+    private let imageLoader: any ImageLoader
 
-    init(viewModel: any CatBreedsViewModel) {
+    init(viewModel: any CatBreedsViewModel,
+         imageLoader: any ImageLoader) {
         _viewModel = State(initialValue: viewModel)
+        self.imageLoader = imageLoader
     }
 
     var body: some View {
@@ -30,7 +33,8 @@ struct CatBreedsView: View {
         case .loaded(let breeds, let pagination):
             List {
                 ForEach(breeds) { breed in
-                    CatBreedCell(viewData: breed)
+                    CatBreedCell(viewData: breed,
+                                 imageLoader: imageLoader)
                         .padding(.vertical,
                                  DesignSystem.Spacing.small)
                         .listRowBackground(DesignSystem.Colors.background)
@@ -116,33 +120,40 @@ struct CatBreedsView: View {
 }
 
 #Preview("Loaded light") {
-    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds))))
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds))),
+                  imageLoader: CatBreedsPreviewData.imageLoader)
         .preferredColorScheme(.light)
 }
 
 #Preview("Loaded dark") {
-    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds))))
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds))),
+                  imageLoader: CatBreedsPreviewData.imageLoader)
         .preferredColorScheme(.dark)
 }
 
 #Preview("Loading") {
-    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loading)))
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loading)),
+                  imageLoader: CatBreedsPreviewData.imageLoader)
 }
 
 #Preview("Empty") {
-    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .empty)))
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .empty)),
+                  imageLoader: CatBreedsPreviewData.imageLoader)
 }
 
 #Preview("Error") {
-    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .error)))
+    CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .error)),
+                  imageLoader: CatBreedsPreviewData.imageLoader)
 }
 
 #Preview("Pagination loading") {
     CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds,
-                                                                                                   pagination: .loading))))
+                                                                                                   pagination: .loading))),
+                  imageLoader: CatBreedsPreviewData.imageLoader)
 }
 
 #Preview("Pagination error") {
     CatBreedsView(viewModel: PreviewCatBreedsViewModel(state: CatBreedsViewState(content: .loaded(CatBreedsPreviewData.breeds,
-                                                                                                   pagination: .error))))
+                                                                                                   pagination: .error))),
+                  imageLoader: CatBreedsPreviewData.imageLoader)
 }

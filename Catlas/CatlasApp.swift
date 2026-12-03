@@ -6,7 +6,8 @@ struct CatlasApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CatBreedsView(viewModel: dependencies.makeCatBreedsViewModel())
+            CatBreedsView(viewModel: dependencies.makeCatBreedsViewModel(),
+                          imageLoader: dependencies.imageLoader)
         }
     }
 }
