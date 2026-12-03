@@ -11,6 +11,8 @@ struct CatBreedCell: View {
                 Color.clear
                     .aspectRatio(DesignSystem.Size.breedImageAspectRatio,
                                  contentMode: .fit)
+                    .fixedSize(horizontal: false,
+                               vertical: true)
                     .overlay {
                         RemoteImage(url: viewData.imageURL)
                     }
@@ -34,34 +36,49 @@ struct CatBreedCell: View {
                         .foregroundStyle(DesignSystem.Colors.primaryText)
 
                     if let origin = viewData.origin {
-                        Text(origin)
-                            .font(DesignSystem.Fonts.body)
-                            .foregroundStyle(DesignSystem.Colors.primaryText)
+                        HStack(spacing: DesignSystem.Spacing.xSmall) {
+                            if let flag = viewData.flag {
+                                Text(flag)
+                            }
+
+                            Text(origin)
+                        }
+                        .font(DesignSystem.Fonts.body)
+                        .foregroundStyle(DesignSystem.Colors.primaryText)
                     }
 
-                    HStack(spacing: DesignSystem.Spacing.large) {
+                    VStack(alignment: .leading,
+                           spacing: DesignSystem.Spacing.small) {
                         if let lifeSpan = viewData.lifeSpan {
-                            Label(lifeSpan,
-                                  systemImage: "clock")
+                            HStack(spacing: DesignSystem.Spacing.small) {
+                                Image(systemName: "clock")
+                                    .font(DesignSystem.Fonts.caption)
+
+                                Text(lifeSpan)
+                            }
                         }
 
                         if let weight = viewData.weight {
-                            Label(weight,
-                                  systemImage: "scalemass")
+                            HStack(spacing: DesignSystem.Spacing.small) {
+                                Image(systemName: "scalemass")
+                                    .font(DesignSystem.Fonts.caption)
+
+                                Text(weight)
+                            }
                         }
                     }
                     .font(DesignSystem.Fonts.subheadline)
                     .foregroundStyle(DesignSystem.Colors.primaryText)
-
-                    if let description = viewData.description {
-                        Text(description)
-                            .font(DesignSystem.Fonts.body)
-                            .foregroundStyle(DesignSystem.Colors.secondaryText)
-                    }
                 }
             }
 
-            TagsCarouselView(tags: viewData.temperaments)
+            if let description = viewData.description {
+                Text(description)
+                    .font(DesignSystem.Fonts.body)
+                    .foregroundStyle(DesignSystem.Colors.secondaryText)
+            }
+
+            TagCloudView(tags: viewData.temperaments)
         }
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("catBreeds.breedCell")

@@ -41,6 +41,16 @@
         }
       }
     },
+    "catBreeds.catBreeds.lifeSpan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yrs"
+          }
+        }
+      }
+    },
     "catBreeds.catBreeds.paginationError" : {
       "localizations" : {
         "en" : {
@@ -71,6 +81,16 @@
         }
       }
     },
+    "catBreeds.catBreeds.weight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kg"
+          }
+        }
+      }
+    },
     "designSystem.progressView.accessibilityLabel" : {
       "localizations" : {
         "en" : {
@@ -80,6 +100,9 @@
           }
         }
       }
+    },
+    "Hello, world!" : {
+
     }
   },
   "version" : "1.0"

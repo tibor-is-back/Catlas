@@ -9,9 +9,11 @@ import SwiftUI
 
 @main
 struct CatlasApp: App {
+    @State private var dependencies = AppDependencies()
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            CatBreedsView(viewModel: dependencies.makeCatBreedsViewModel())
         }
     }
 }

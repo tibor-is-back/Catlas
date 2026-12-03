@@ -5,6 +5,7 @@ struct CatBreedViewData: Identifiable, Equatable {
     let name: String
     let breedGroup: String?
     let origin: String?
+    let flag: String?
     let lifeSpan: String?
     let weight: String?
     let description: String?

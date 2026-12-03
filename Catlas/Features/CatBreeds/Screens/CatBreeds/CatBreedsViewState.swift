@@ -1,7 +1,7 @@
-struct CatBreedsViewState {
+struct CatBreedsViewState: Equatable {
     var content: Content = .loading
 
-    enum Content {
+    enum Content: Equatable {
         case loading
         case loaded([CatBreedViewData], pagination: Pagination = .idle)
         case empty

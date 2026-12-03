@@ -16,7 +16,8 @@ enum CatBreedsPreviewData {
     static let abyssinian = CatBreedViewData(id: "abys",
                                              name: "Abyssinian",
                                              breedGroup: "Short-haired",
-                                             origin: "🇪🇬 Egypt",
+                                             origin: "Egypt",
+                                             flag: "🇪🇬",
                                              lifeSpan: "14–17 yrs",
                                              weight: "3.6–5.4 kg",
                                              description: "Medium-sized, elegant cat with a distinctive ticked coat pattern "
@@ -31,6 +32,7 @@ enum CatBreedsPreviewData {
                                           name: "Aegean",
                                           breedGroup: nil,
                                           origin: nil,
+                                          flag: nil,
                                           lifeSpan: nil,
                                           weight: nil,
                                           description: nil,

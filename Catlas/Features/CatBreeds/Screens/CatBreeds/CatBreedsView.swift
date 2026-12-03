@@ -31,8 +31,13 @@ struct CatBreedsView: View {
             List {
                 ForEach(breeds) { breed in
                     CatBreedCell(viewData: breed)
+                        .padding(.vertical,
+                                 DesignSystem.Spacing.small)
                         .listRowBackground(DesignSystem.Colors.background)
                         .listRowSeparatorTint(DesignSystem.Colors.separator)
+                        .alignmentGuide(.listRowSeparatorLeading) { _ in
+                            0
+                        }
                 }
 
                 paginationFooter(pagination)
