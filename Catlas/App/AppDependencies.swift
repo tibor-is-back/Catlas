@@ -10,11 +10,13 @@ final class AppDependencies {
     private let apiClient: any APIClient
     private let catBreedsRepository: any CatBreedsRepository
 
-    init() {
+    init(isUITesting: Bool) {
         let tokenHandler = DefaultTokenHandler(apiKey: Self.apiKey)
         apiClient = DefaultAPIClient(tokenHandler: tokenHandler)
-        catBreedsRepository = DefaultCatBreedsRepository(baseURL: Self.baseURL,
-                                                         apiClient: apiClient)
+        catBreedsRepository = isUITesting
+            ? MockCatBreedsRepository()
+            : DefaultCatBreedsRepository(baseURL: Self.baseURL,
+                                         apiClient: apiClient)
     }
 
     func makeCatBreedsViewModel() -> any CatBreedsViewModel {

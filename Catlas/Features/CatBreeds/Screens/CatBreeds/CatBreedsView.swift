@@ -40,7 +40,8 @@ struct CatBreedsView: View {
                         }
                 }
 
-                paginationFooter(pagination)
+                paginationFooter(pagination,
+                                 itemCount: breeds.count)
                     .frame(maxWidth: .infinity)
                     .listRowBackground(DesignSystem.Colors.background)
                     .listRowSeparator(.hidden)
@@ -82,16 +83,16 @@ struct CatBreedsView: View {
     }
 
     @ViewBuilder
-    private func paginationFooter(_ pagination: CatBreedsViewState.Pagination) -> some View {
+    private func paginationFooter(_ pagination: CatBreedsViewState.Pagination,
+                                  itemCount: Int) -> some View {
         switch pagination {
-        case .idle:
+        case .idle, .loading:
+            // One view for both states, so the request is not cancelled when idle turns into loading.
+            // Keyed on the item count, so it requests again once a page has been appended.
             PawProgressView()
-                .task {
+                .task(id: itemCount) {
                     await viewModel.handle(event: .nextPageRequested)
                 }
-
-        case .loading:
-            PawProgressView()
                 .accessibilityIdentifier("catBreeds.paginationLoading")
 
         case .error:

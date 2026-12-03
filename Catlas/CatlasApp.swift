@@ -1,15 +1,8 @@
-//
-//  CatlasApp.swift
-//  Catlas
-//
-//  Created by Kántor Tibor on 02/12/2026.
-//
-
 import SwiftUI
 
 @main
 struct CatlasApp: App {
-    @State private var dependencies = AppDependencies()
+    private let dependencies = AppDependencies(isUITesting: AppEnvironment.isUITesting)
 
     var body: some Scene {
         WindowGroup {
