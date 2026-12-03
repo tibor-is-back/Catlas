@@ -1,6 +1,6 @@
 import Foundation
 
-struct APIResponse<Body: Sendable>: Sendable {
+nonisolated struct APIResponse<Body: Sendable>: Sendable {
     let body: Body
     let response: HTTPURLResponse
 
