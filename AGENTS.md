@@ -34,10 +34,9 @@ Catlas/
 │       │       ├── CatBreedsViewModel.swift
 │       │       └── CatBreedsViewState.swift
 │       ├── CatBreedsPreviewData.swift
-└── Tests/
-    ├── Unit/
-    ├── UI/
-   
+CatlasTests/
+CatlasUITests/
+
 
 ## Architecture
 - Layered architecture + MVVM: View -> ViewModel -> Interactor -> Repository -> Networking (REST)
