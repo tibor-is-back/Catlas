@@ -38,7 +38,9 @@ struct CatBreedCell: View {
                     if let origin = viewData.origin {
                         HStack(spacing: DesignSystem.Spacing.xSmall) {
                             if let flag = viewData.flag {
+                                // Decorative: the country name next to it already says the same.
                                 Text(flag)
+                                    .accessibilityHidden(true)
                             }
 
                             Text(origin)
@@ -70,6 +72,9 @@ struct CatBreedCell: View {
                     .font(DesignSystem.Fonts.subheadline)
                     .foregroundStyle(DesignSystem.Colors.primaryText)
                 }
+                // Lets the texts wrap instead of truncating at large Dynamic Type sizes.
+                .fixedSize(horizontal: false,
+                           vertical: true)
             }
 
             if let description = viewData.description {

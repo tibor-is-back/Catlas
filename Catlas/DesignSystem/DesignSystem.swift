@@ -9,10 +9,13 @@ enum DesignSystem {
         )
 
         static let primaryText = Color.primary
-        static let secondaryText = Color.secondary
+        static let secondaryText = adaptive(
+            light: 0x6E6A65,
+            dark: 0x9E9A95
+        )
 
         static let accent = adaptive(
-            light: 0x82776D,
+            light: 0x6F655C,
             dark: 0xB8AA9C
         )
 
