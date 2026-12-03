@@ -2,6 +2,12 @@
 
 A SwiftUI app that lists cat breeds from [TheCatAPI](https://thecatapi.com/).
 
+| Light mode | Dark mode |
+| --- | --- |
+| ![Catlas in light mode](LightMode.gif) | ![Catlas in dark mode](DarkMode.gif) |
+
+The screen recordings were added after the 3-hour time limit; they show the app as submitted, with no code changes.
+
 ## App Features
 
 - Browsing cat breeds with infinite scrolling pagination
